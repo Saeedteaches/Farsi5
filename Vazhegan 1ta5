@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون واژگان فارسی (درس‌های ۱ تا ۵) - پایه پنجم</title>
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    margin: 0;
+    background: #f0f4f8;
+    color: #1e293b;
+    padding-bottom: 40px;
+  }
+
+  /* واترمارک پررنگ و متراکم نام دانش‌آموز روی کل صفحه */
+  #watermark {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 998;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-content: space-around;
+    opacity: 0.22;
+    overflow: hidden;
+  }
+  .wm-text {
+    transform: rotate(-25deg);
+    font-size: 17px;
+    font-weight: bold;
+    padding: 26px 30px;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  /* صفحه سیاه هنگام خروج یا اسکرین‌شات */
+  #shield {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0f172a;
+    color: #fff;
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 25px;
+  }
+
+  .box {
+    max-width: 650px;
+    margin: 25px auto;
+    background: #fff;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    position: relative;
+    z-index: 10;
+  }
+
+  .exam-header {
+    text-align: center;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+  }
+  .exam-header h2 {
+    margin: 5px 0;
+    color: #1d4ed8;
+    font-size: 20px;
+  }
+  .exam-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    font-size: 13px;
+    color: #475569;
+    margin-top: 8px;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-weight: bold;
+    font-size: 13.5px;
+  }
+
+  .progress-wrap {
+    background: #e2e8f0;
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .progress-bar {
+    background: #2563eb;
+    height: 100%;
+    width: 2.5%;
+    transition: width 0.3s ease;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 13px 15px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 16px;
+    user-select: text;
+    -webkit-user-select: text;
+    background: #fff;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 14px;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn-finish { background: #16a34a; }
+  .btn-finish:hover { background: #15803d; }
+
+  .btn-reveal {
+    width: 100%;
+    padding: 12px;
+    background: #f59e0b;
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 14px;
+    touch-action: manipulation;
+    transition: background 0.15s;
+  }
+  .btn-reveal:active, .btn-reveal.holding {
+    background: #d97706;
+  }
+
+  .single-card {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    padding: 22px 20px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .q-badge-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .q-counter {
+    background: #1e40af;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .lesson-badge {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: bold;
+  }
+  .q-instruction {
+    font-size: 13.5px;
+    color: #2563eb;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .prompt-wrapper {
+    position: relative;
+    margin-bottom: 12px;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .q-prompt {
+    font-size: 17px;
+    font-weight: bold;
+    color: #0f172a;
+    line-height: 1.9;
+    background: #fff;
+    padding: 16px;
+    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+    filter: blur(7px);
+    transition: filter 0.1s ease;
+  }
+  .q-prompt.revealed {
+    filter: none;
+  }
+  .prompt-wm-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: bold;
+    color: rgba(220, 38, 38, 0.24);
+    transform: rotate(-10deg);
+    text-align: center;
+    padding: 8px;
+  }
+
+  .rules-box {
+    font-size: 13.5px;
+    color: #475569;
+    line-height: 1.9;
+    background: #fefce8;
+    border: 1px solid #fef08a;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .rules-box ul {
+    margin: 6px 0 0;
+    padding-right: 18px;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<!-- پرده سیاه محافظت از صفحه -->
+<div id="shield">
+  <h2>⚠️ هشدار: خروج غیرمجاز ثبت شد!</h2>
+  <p id="shieldMsg">خروج از صفحه آزمون یا باز کردن برنامه دیگر مجاز نیست.</p>
+  <button class="btn" style="max-width:220px;" onclick="closeShield()">بازگشت به آزمون</button>
+</div>
+
+<div id="watermark"></div>
+
+<div class="box">
+  <div class="exam-header">
+    <div>✦ به نام خدا ✦</div>
+    <h2>آزمون واژگان فارسی (درس‌های ۱ تا ۵)</h2>
+    <div class="exam-meta">
+      <span>پایه: پنجم دبستان</span>
+      <span>|</span>
+      <span>دبستان: شهید دستغیب</span>
+      <span>|</span>
+      <span>آموزگار: سعید ولی‌پور</span>
+    </div>
+  </div>
+
+  <!-- صفحه ورود -->
+  <div id="step-login">
+    <div class="rules-box">
+      <strong>قوانین مهم پیش از شروع آزمون:</strong>
+      <ul>
+        <li>لطفاً فایل آزمون را حتماً با مرورگر <strong>Chrome</strong> یا <strong>Safari</strong> باز کنید.</li>
+        <li>متن سؤالات برای جلوگیری از اسکرین‌شات <strong>تار</strong> است؛ برای خواندن سؤال دکمه نارنجی <strong>«نگه دارید تا سؤال دیده شود»</strong> را فشار دهید.</li>
+        <li>مدت زمان کل آزمون <strong>۲۰ دقیقه</strong> است و سؤالات <strong>یکی‌یکی</strong> با ترتیب تصادفی نمایش داده می‌شوند (امکان بازگشت وجود ندارد).</li>
+        <li>در صورت <strong>۲ بار خروج از صفحه</strong>، آزمون خودکار بسته و ارسال می‌شود.</li>
+      </ul>
+    </div>
+    <label style="font-weight:bold; display:block; margin-bottom:6px;">نام و نام خانوادگی دانش‌آموز:</label>
+    <input type="text" id="userName" placeholder="نام و نام خانوادگی خود را بنویسید...">
+    <button class="btn" onclick="startExam()">شروع آزمون</button>
+  </div>
+
+  <!-- صفحه تک‌سؤالی آزمون -->
+  <div id="step-exam" class="hidden">
+    <div class="top-bar">
+      <span id="showName"></span>
+      <span style="color:#dc2626;">خروج: <span id="badCount">0</span> از ۲</span>
+      <span style="color:#1d4ed8;">زمان: <span id="timer">20:00</span></span>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="single-card">
+      <div class="q-badge-row">
+        <span class="q-counter" id="qCounter">سؤال ۱ از ۴۰</span>
+        <span class="lesson-badge" id="qLesson">درس ۱</span>
+      </div>
+      <div class="q-instruction" id="qInstruction"></div>
+
+      <div class="prompt-wrapper">
+        <div class="q-prompt" id="qPrompt"></div>
+        <div class="prompt-wm-overlay" id="promptWmOverlay"></div>
+      </div>
+
+      <button type="button" class="btn-reveal" id="revealBtn">👁️ انگشت خود را اینجا نگه دارید تا متن سؤال واضح شود</button>
+
+      <input type="text" id="singleAnswerInput" placeholder="پاسخ خود را اینجا تایپ کنید..." autocomplete="off">
+    </div>
+
+    <button class="btn" id="nextBtn" onclick="nextQuestion()">ثبت پاسخ و رفتن به سؤال بعدی ⬅️</button>
+  </div>
+
+  <!-- صفحه پایان -->
+  <div id="step-end" class="hidden" style="text-align:center; padding:25px 10px;">
+    <h2 id="endTitle">در حال ثبت و ارسال پاسخ‌ها...</h2>
+    <p id="endMsg" style="color:#475569; line-height:1.9;"></p>
+  </div>
+</div>
+
+<script>
+  const ACCESS_KEY = "40457ab5-c0f6-4580-83db-f8e8e2f33a4c";
+  const MINUTES = 20;
+  const MAX_VIOLATIONS = 2;
+
+  const allQuestions = [
+    { id: 1, lesson: "درس ۱", instruction: "واژهٔ مناسب برای معنی زیر را بنویس:", prompt: "جایی که در آن چیزی نمایش داده می‌شود", reportLabel: "واژه برای «جایی که در آن چیزی نمایش داده می‌شود»" },
+    { id: 2, lesson: "درس ۱", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "سرشار", reportLabel: "معنی «سرشار»" },
+    { id: 3, lesson: "درس ۱", instruction: "واژهٔ مناسب برای معنی زیر را بنویس:", prompt: "زمینی که در آن سنگ فراوان باشد", reportLabel: "واژه برای «زمینی که در آن سنگ فراوان باشد»" },
+    { id: 4, lesson: "درس ۱", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "تأمل", reportLabel: "معنی «تأمل»" },
+    { id: 5, lesson: "درس ۱", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "نگاشته", reportLabel: "معنی «نگاشته»" },
+    { id: 6, lesson: "درس ۱", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "کهن", reportLabel: "معنی «کهن»" },
+    { id: 7, lesson: "درس ۱", instruction: "واژهٔ مناسب برای معنی زیر را بنویس:", prompt: "عمل، رفتار", reportLabel: "واژه برای «عمل، رفتار»" },
+    { id: 8, lesson: "درس ۲", instruction: "واژهٔ مناسب برای معنی زیر را بنویس:", prompt: "ستارگان", reportLabel: "واژه برای «ستارگان»" },
+    { id: 9, lesson: "درس ۲", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "بحر", reportLabel: "معنی «بحر»" },
+    { id: 10, lesson: "درس ۲", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "بیخ", reportLabel: "معنی «بیخ»" },
+    { id: 11, lesson: "درس ۲", instruction: "واژهٔ مناسب برای معنی زیر را بنویس:", prompt: "درخت گردو", reportLabel: "واژه برای «درخت گردو»" },
+    { id: 12, lesson: "درس ۲", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "بنی‌آدم", reportLabel: "معنی «بنی‌آدم»" },
+    { id: 13, lesson: "درس ۲", instruction: "واژهٔ مناسب برای معنی زیر را بنویس:", prompt: "آفریننده", reportLabel: "واژه برای «آفریننده»" },
+    { id: 14, lesson: "درس ۲", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "فضل", reportLabel: "معنی «فضل»" },
+    { id: 15, lesson: "درس ۳", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "گرای", reportLabel: "معنی «گرای»" },
+    { id: 16, lesson: "درس ۳", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "شکوه", reportLabel: "معنی «شکوه»" },
+    { id: 17, lesson: "درس ۳", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "فرا خواند", reportLabel: "معنی «فرا خواند»" },
+    { id: 18, lesson: "درس ۳", instruction: "واژهٔ مناسب برای معنی زیر را بنویس:", prompt: "آرزو، میل", reportLabel: "واژه برای «آرزو، میل»" },
+    { id: 19, lesson: "درس ۳", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "خون‌سردی", reportLabel: "معنی «خون‌سردی»" },
+    { id: 20, lesson: "درس ۴", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "خصلت", reportLabel: "معنی «خصلت»" },
+    { id: 21, lesson: "درس ۴", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "اندوختن", reportLabel: "معنی «اندوختن»" },
+    { id: 22, lesson: "درس ۴", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "فروغ", reportLabel: "معنی «فروغ»" },
+    { id: 23, lesson: "درس ۴", instruction: "واژهٔ مناسب برای معنی زیر را بنویس:", prompt: "بی‌توجهی، بی‌اعتنایی", reportLabel: "واژه برای «بی‌توجهی، بی‌اعتنایی»" },
+    { id: 24, lesson: "درس ۴", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "آراست", reportLabel: "معنی «آراست»" },
+    { id: 25, lesson: "درس ۵", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "کاهلی", reportLabel: "معنی «کاهلی»" },
+    { id: 26, lesson: "درس ۵", instruction: "واژهٔ مناسب برای معنی زیر را بنویس:", prompt: "اوایل پاییز", reportLabel: "واژه برای «اوایل پاییز»" },
+    { id: 27, lesson: "درس ۵", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "سرزنش", reportLabel: "معنی «سرزنش»" },
+    { id: 28, lesson: "درس ۵", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "بستد", reportLabel: "معنی «بستد»" },
+    { id: 29, lesson: "درس ۵", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "معلق", reportLabel: "معنی «معلق»" },
+    { id: 30, lesson: "درس ۵", instruction: "معنی واژهٔ زیر را بنویس:", prompt: "قضاوت", reportLabel: "معنی «قضاوت»" },
+    { id: 31, lesson: "درس ۱", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "پرندگان مهاجر در فصل پاییز به کنار ...................... (جایی که در آن آب جمع شود و بماند) می‌آیند.", reportLabel: "(جای خالی درس ۱ - آب جمع شود)" },
+    { id: 32, lesson: "درس ۱", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "گنجشک کوچک با شاخه‌های خشک، ...................... (لانه، خانه) خود را بالای درخت ساخت.", reportLabel: "(جای خالی درس ۱ - لانه، خانه)" },
+    { id: 33, lesson: "درس ۲", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "پیرمرد مهربان هر روز صبح برای آبیاری به ...................... (کشتزار خربزه) می‌رفت.", reportLabel: "(جای خالی درس ۲ - کشتزار خربزه)" },
+    { id: 34, lesson: "درس ۲", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "قورباغه‌ها در کنار ...................... (آبگیر) آرام و زلال آواز می‌خواندند.", reportLabel: "(جای خالی درس ۲ - آبگیر)" },
+    { id: 35, lesson: "درس ۳", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "در زمان‌های قدیم، مردم برای شست‌وشو به ...................... (حمام محلی) می‌رفتند.", reportLabel: "(جای خالی درس ۳ - حمام محلی)" },
+    { id: 36, lesson: "درس ۳", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "حکیم ابوعلی‌سینا یک ...................... (پزشک) دانا و نامدار در جهان بود.", reportLabel: "(جای خالی درس ۳ - پزشک)" },
+    { id: 37, lesson: "درس ۴", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "آن ...................... (تاجر) درست‌کار کالاهای خود را به شهرهای دور می‌فرستاد.", reportLabel: "(جای خالی درس ۴ - تاجر)" },
+    { id: 38, lesson: "درس ۴", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "انسان‌های نیکوکار همیشه به افراد ...................... (فقیر، مسکین) کمک می‌کنند.", reportLabel: "(جای خالی درس ۴ - فقیر، مسکین)" },
+    { id: 39, lesson: "درس ۵", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "در گوشهٔ باغچه، یک ...................... (بوته کدو) سبز شده بود و از درخت بالا می‌رفت.", reportLabel: "(جای خالی درس ۵ - بوته کدو)" },
+    { id: 40, lesson: "درس ۵", instruction: "با توجه به معنی داخل پرانتز، واژهٔ مناسب جای خالی را بنویس:", prompt: "مردم در میدان شهر با هیجان به هنرنمایی ...................... (بندباز) نگاه می‌کردند.", reportLabel: "(جای خالی درس ۵ - بندباز)" }
+  ];
+
+  let started = false, finished = false, badCount = 0, seconds = MINUTES * 60, timerId, focusMonitorId, student = "", startTime = 0;
+  let shuffledList = [];
+  let currentIndex = 0;
+  let studentAnswers = {};
+  let lastViolationTime = 0;
+  let wasUnfocused = false;
+  let initialWidth = window.innerWidth;
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function revealPrompt() {
+    document.getElementById("qPrompt").classList.add("revealed");
+    document.getElementById("revealBtn").classList.add("holding");
+  }
+
+  function hidePrompt() {
+    document.getElementById("qPrompt").classList.remove("revealed");
+    document.getElementById("revealBtn").classList.remove("holding");
+  }
+
+  function startExam() {
+    student = document.getElementById("userName").value.trim();
+    if (!student) return alert("لطفاً نام و نام خانوادگی خود را بنویسید.");
+
+    started = true;
+    startTime = Date.now();
+    initialWidth = window.innerWidth;
+    shuffledList = shuffleArray(allQuestions);
+    currentIndex = 0;
+
+    document.getElementById("step-login").classList.add("hidden");
+    document.getElementById("step-exam").classList.remove("hidden");
+    document.getElementById("showName").innerText = "دانش‌آموز: " + student;
+
+    // واترمارک پررنگ و متراکم کل صفحه + واترمارک روی کادر متن سؤال
+    document.getElementById("watermark").innerHTML = Array(42).fill(`<div class="wm-text">${student}</div>`).join("");
+    document.getElementById("promptWmOverlay").innerText = `${student}  •  ${student}  •  ${student}`;
+
+    // رویدادهای نگه داشتن دکمه برای واضح شدن متن سؤال (موبایل و کامپیوتر)
+    const revealBtn = document.getElementById("revealBtn");
+    revealBtn.addEventListener("mousedown", revealPrompt);
+    revealBtn.addEventListener("touchstart", e => {
+      e.preventDefault();
+      revealPrompt();
+    }, { passive: false });
+
+    window.addEventListener("mouseup", hidePrompt);
+    window.addEventListener("touchend", hidePrompt);
+    window.addEventListener("touchcancel", hidePrompt);
+
+    const ansInput = document.getElementById("singleAnswerInput");
+    ansInput.addEventListener("paste", e => {
+      e.preventDefault();
+      alert("امکان چسباندن متن (Paste) غیرفعال است. لطفاً پاسخ را خودتان تایپ کنید.");
+    });
+    ansInput.addEventListener("drop", e => e.preventDefault());
+
+    ansInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    renderCurrentQuestion();
+
+    timerId = setInterval(() => {
+      seconds--;
+      let m = String(Math.floor(seconds / 60)).padStart(2, "0");
+      let s = String(seconds % 60).padStart(2, "0");
+      document.getElementById("timer").innerText = `${m}:${s}`;
+      if (seconds <= 0) {
+        saveCurrentAnswer();
+        finishExam(true, "پایان زمان ۲۰ دقیقه‌ای آزمون");
+      }
+    }, 1000);
+
+    focusMonitorId = setInterval(() => {
+      if (!started || finished) return;
+      const isLost = document.hidden || !document.hasFocus();
+      if (isLost && !wasUnfocused) {
+        wasUnfocused = true;
+        catchCheat();
+      } else if (!isLost) {
+        wasUnfocused = false;
+      }
+    }, 400);
+  }
+
+  function renderCurrentQuestion() {
+    const q = shuffledList[currentIndex];
+    const total = shuffledList.length;
+
+    hidePrompt();
+    document.getElementById("qCounter").innerText = `سؤال ${currentIndex + 1} از ${total}`;
+    document.getElementById("qLesson").innerText = q.lesson;
+    document.getElementById("qInstruction").innerText = q.instruction;
+    document.getElementById("qPrompt").innerText = q.prompt;
+
+    const percent = ((currentIndex + 1) / total) * 100;
+    document.getElementById("progressBar").style.width = `${percent}%`;
+
+    const ansInput = document.getElementById("singleAnswerInput");
+    ansInput.value = "";
+    ansInput.focus();
+
+    const nextBtn = document.getElementById("nextBtn");
+    if (currentIndex === total - 1) {
+      nextBtn.innerText = "✅ پایان آزمون و ارسال پاسخ‌ها برای معلم";
+      nextBtn.classList.add("btn-finish");
+    } else {
+      nextBtn.innerText = "ثبت پاسخ و رفتن به سؤال بعدی ⬅️";
+      nextBtn.classList.remove("btn-finish");
+    }
+  }
+
+  function saveCurrentAnswer() {
+    if (currentIndex < shuffledList.length) {
+      const q = shuffledList[currentIndex];
+      const val = document.getElementById("singleAnswerInput").value.trim();
+      studentAnswers[q.id] = val;
+    }
+  }
+
+  function nextQuestion() {
+    const val = document.getElementById("singleAnswerInput").value.trim();
+    if (!val) {
+      if (!confirm("کادر پاسخ خالی است! با رفتن به سؤال بعدی امکان بازگشت به این سؤال وجود ندارد. ادامه می‌دهید؟")) {
+        return;
+      }
+    }
+
+    saveCurrentAnswer();
+
+    if (currentIndex < shuffledList.length - 1) {
+      currentIndex++;
+      renderCurrentQuestion();
+    } else {
+      finishExam(false, "تکمیل آزمون توسط دانش‌آموز");
+    }
+  }
+
+  function closeShield() {
+    document.getElementById("shield").style.display = "none";
+    document.getElementById("singleAnswerInput").focus();
+  }
+
+  function catchCheat() {
+    if (!started || finished) return;
+    hidePrompt();
+
+    const now = Date.now();
+    if (now - lastViolationTime < 1500) return;
+    lastViolationTime = now;
+
+    badCount++;
+    document.getElementById("badCount").innerText = badCount;
+
+    if (badCount >= MAX_VIOLATIONS) {
+      saveCurrentAnswer();
+      document.getElementById("shield").style.display = "none";
+      finishExam(true, "بسته شدن خودکار به دلیل ۲ بار خروج غیرمجاز از صفحه آزمون");
+      return;
+    }
+
+    document.getElementById("shieldMsg").innerText =
+      `خروج شماره ${badCount} از ${MAX_VIOLATIONS} ثبت شد! در صورت خروج مجدد (بار دوم)، آزمون شما به صورت خودکار بسته و ارسال می‌شود.`;
+    document.getElementById("shield").style.display = "flex";
+  }
+
+  window.addEventListener("blur", catchCheat);
+  window.addEventListener("pagehide", catchCheat);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || document.visibilityState === "hidden") {
+      catchCheat();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (!started || finished) return;
+    if (Math.abs(window.innerWidth - initialWidth) > 80) {
+      catchCheat();
+    }
+  });
+
+  document.addEventListener("keydown", e => {
+    if (
+      e.key === "PrintScreen" ||
+      (e.ctrlKey && ["c", "v", "u", "s", "p"].includes(e.key.toLowerCase())) ||
+      e.key === "F12"
+    ) {
+      e.preventDefault();
+      catchCheat();
+    }
+  });
+
+  function formatDuration(totalSec) {
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${mins} دقیقه و ${secs} ثانیه`;
+  }
+
+  function finishExam(auto = false, reason = "تکمیل آزمون توسط دانش‌آموز") {
+    if (finished) return;
+    if (!auto && !confirm("آیا از ثبت نهایی آزمون و ارسال برای آموزگار مطمئن هستید؟")) return;
+
+    finished = true;
+    clearInterval(timerId);
+    clearInterval(focusMonitorId);
+    document.getElementById("shield").style.display = "none";
+
+    const elapsedSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+    const durationText = formatDuration(elapsedSec);
+
+    let reportLines = [];
+    let answeredCount = 0;
+
+    allQuestions.forEach(item => {
+      const val = (studentAnswers[item.id] || "").trim();
+      if (val) answeredCount++;
+      reportLines.push(`${item.id}. ${item.reportLabel} ⬅️ پاسخ: ${val || "---"}`);
+    });
+
+    document.getElementById("step-exam").classList.add("hidden");
+    document.getElementById("step-end").classList.remove("hidden");
+
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        access_key: ACCESS_KEY,
+        subject: `برگه آزمون فارسی (درس ۱ تا ۵) - ${student}`,
+        "نام و نام خانوادگی": student,
+        "مدت زمان مصرفی": durationText,
+        "تعداد سوالات پاسخ‌داده‌شده": `${answeredCount} از ۴۰`,
+        "تعداد خروج غیرمجاز (تخلف)": `${badCount} از ${MAX_VIOLATIONS}`,
+        "وضعیت پایان آزمون": reason,
+        "پاسخ‌های کامل دانش‌آموز (مرتب‌شده از ۱ تا ۴۰)": "\n" + reportLines.join("\n")
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById("endTitle").innerText = "✅ برگه آزمون با موفقیت برای آموزگار ارسال شد";
+        document.getElementById("endMsg").innerHTML =
+          `${student} عزیز، پاسخ‌های شما ثبت شد.<br>` +
+          `<strong>وضعیت ثبت:</strong> ${reason}<br>` +
+          `<strong>زمان مصرف‌شده:</strong> ${durationText}<br>` +
+          `<strong>تعداد سؤالات پاسخ‌داده‌شده:</strong> ${answeredCount} از ۴۰`;
+      } else {
+        document.getElementById("endTitle").innerText = "❌ خطا در ارسال پاسخ‌ها";
+        document.getElementById("endMsg").innerText = "لطفاً اتصال اینترنت را بررسی کنید.";
+      }
+    })
+    .catch(() => {
+      document.getElementById("endTitle").innerText = "❌ خطا در اتصال اینترنت";
+      document.getElementById("endMsg").innerText = "اینترنت قطع است؛ از صفحه خود عکس بگیرید و برای معلم بفرستید.";
+    });
+  }
+</script>
+</body>
+</html>
