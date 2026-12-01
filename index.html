@@ -422,11 +422,9 @@
     document.getElementById("step-exam").classList.remove("hidden");
     document.getElementById("showName").innerText = "دانش‌آموز: " + student;
 
-    // واترمارک پررنگ و متراکم کل صفحه + واترمارک روی کادر متن سؤال
     document.getElementById("watermark").innerHTML = Array(42).fill(`<div class="wm-text">${student}</div>`).join("");
     document.getElementById("promptWmOverlay").innerText = `${student}  •  ${student}  •  ${student}`;
 
-    // رویدادهای نگه داشتن دکمه برای واضح شدن متن سؤال (موبایل و کامپیوتر)
     const revealBtn = document.getElementById("revealBtn");
     revealBtn.addEventListener("mousedown", revealPrompt);
     revealBtn.addEventListener("touchstart", e => {
@@ -614,19 +612,20 @@
     document.getElementById("step-exam").classList.add("hidden");
     document.getElementById("step-end").classList.remove("hidden");
 
+    const formData = new FormData();
+    formData.append("access_key", ACCESS_KEY);
+    formData.append("subject", `برگه آزمون فارسی (درس ۱ تا ۵) - ${student}`);
+    formData.append("نام و نام خانوادگی", student);
+    formData.append("مدت زمان مصرفی", durationText);
+    formData.append("تعداد سوالات پاسخ‌داده‌شده", `${answeredCount} از ۴۰`);
+    formData.append("تعداد خروج غیرمجاز (تخلف)", `${badCount} از ${MAX_VIOLATIONS}`);
+    formData.append("وضعیت پایان آزمون", reason);
+    formData.append("پاسخ‌های کامل دانش‌آموز (مرتب‌شده از ۱ تا ۴۰)", "\n" + reportLines.join("\n"));
+
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        access_key: ACCESS_KEY,
-        subject: `برگه آزمون فارسی (درس ۱ تا ۵) - ${student}`,
-        "نام و نام خانوادگی": student,
-        "مدت زمان مصرفی": durationText,
-        "تعداد سوالات پاسخ‌داده‌شده": `${answeredCount} از ۴۰`,
-        "تعداد خروج غیرمجاز (تخلف)": `${badCount} از ${MAX_VIOLATIONS}`,
-        "وضعیت پایان آزمون": reason,
-        "پاسخ‌های کامل دانش‌آموز (مرتب‌شده از ۱ تا ۴۰)": "\n" + reportLines.join("\n")
-      })
+      headers: { "Accept": "application/json" },
+      body: formData
     })
     .then(res => res.json())
     .then(data => {
@@ -639,12 +638,12 @@
           `<strong>تعداد سؤالات پاسخ‌داده‌شده:</strong> ${answeredCount} از ۴۰`;
       } else {
         document.getElementById("endTitle").innerText = "❌ خطا در ارسال پاسخ‌ها";
-        document.getElementById("endMsg").innerText = "لطفاً اتصال اینترنت را بررسی کنید.";
+        document.getElementById("endMsg").innerText = data.message || "لطفاً اتصال اینترنت را بررسی کنید.";
       }
     })
     .catch(() => {
       document.getElementById("endTitle").innerText = "❌ خطا در اتصال اینترنت";
-      document.getElementById("endMsg").innerText = "اینترنت قطع است؛ از صفحه خود عکس بگیرید و برای معلم بفرستید.";
+      document.getElementById("endMsg").innerText = "ارتباط با سرور ارسال برقرار نشد (ممکن است سرویس ارسال روی این اینترنت مسدود باشد یا اینترنت قطع باشد). لطفاً از صفحه خود عکس بگیرید و برای معلم بفرستید.";
     });
   }
 </script>
